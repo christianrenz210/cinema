@@ -179,8 +179,8 @@ const FILMS=[
   if(sh<3)put([0,1,2][sh],w*(.1+.22*e)+k*w*.008,h*(sh===1?.93+.02*Math.sin(t*2):1.02),h*(sh===1?.62:.58)*(1+k*.015));
   else{[[1,.5,.47,.36],[0,.3,.89,.4],[2,.5,.9,.46],[3,.7,.89,.42]].forEach(([i,x,y,z],j)=>{const g=1-(1-clamp((k-j*.22)/.8,0,1))**3;put(i,w*x,h*(y+(1-g)*.5),h*z)})}
   for(let i=0;i<40;i++){const y=h-((rnd(i)*h+t*h*.16*(.4+rnd(i+5)))%h);c.fillStyle='#ffc46a';c.globalAlpha=.75;c.fillRect((rnd(i+9)*w+Math.sin(t+i)*20),y,2.5,2.5)}c.globalAlpha=1}},
-/* the trailer streams from Marvel's own YouTube upload; change yt to use another video, and clip to change the start and end in seconds */
-{n:'Avengers: Doomsday',g:'Trailer from Marvel on YouTube',yt:'Wb8Tq_HD4E8',clip:[90,120],d(c,w,h,t){sky(c,w,h,'#141518','#2b2d33','#0c0d0f');glow(c,w*(.5+.2*Math.sin(t*.4)),h*.4,h*.8,'#8a8f9a66')}}];
+/* the trailer streams from Marvel's own YouTube upload; change yt to use another video; add clip:[start,end] in seconds to play only a part */
+{n:'Avengers: Doomsday',g:'Trailer from Marvel on YouTube',yt:'Wb8Tq_HD4E8',d(c,w,h,t){sky(c,w,h,'#141518','#2b2d33','#0c0d0f');glow(c,w*(.5+.2*Math.sin(t*.4)),h*.4,h*.8,'#8a8f9a66')}}];
 const TIMES=['1:20 PM','4:15 PM','7:10 PM','10:00 PM'];
 
 /* ---------- state ---------- */
@@ -303,7 +303,7 @@ function room(){
 let yt=null,snd=false,live=false,wait=0; /* live: YouTube has answered, so the player is safe to show */
 const say=f=>yt&&yt.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'https://www.youtube.com');
 function tube(on){if(on&&!yt&&FILMS[S.f].yt){yt=document.createElement('iframe');yt.title=FILMS[S.f].n+' trailer';yt.allow='autoplay; encrypted-media; picture-in-picture';yt.referrerPolicy='strict-origin-when-cross-origin';
-    yt.src=`https://www.youtube.com/embed/${FILMS[S.f].yt}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&start=${FILMS[S.f].clip[0]}&end=${FILMS[S.f].clip[1]}&origin=${encodeURIComponent(location.origin)}`;live=false;const me=yt,t1=Date.now();clearInterval(wait);
+    yt.src=`https://www.youtube.com/embed/${FILMS[S.f].yt}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1${FILMS[S.f].clip?`&start=${FILMS[S.f].clip[0]}&end=${FILMS[S.f].clip[1]}`:''}&origin=${encodeURIComponent(location.origin)}`;live=false;const me=yt,t1=Date.now();clearInterval(wait);
     wait=setInterval(()=>{if(yt!==me||live)return clearInterval(wait);if(Date.now()-t1>9000){clearInterval(wait);tube(false);ui();return toast('Trailer plays once this page is online')}
       try{me.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com')}catch{}},400);
     $('yto').append(yt);snd=false;}
