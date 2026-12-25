@@ -56,6 +56,9 @@ button:hover{border-color:var(--soft)}
 #aYt{align-self:center;color:var(--ink);font-size:14px;padding:10px 4px}
 #tip,#toast{position:fixed;pointer-events:none;background:var(--ink);color:#1c0c02;border-radius:5px;padding:4px 10px;font-size:14px;font-weight:700;white-space:nowrap}
 #toast{left:50%;top:96px;transform:translateX(-50%)}
+header,footer{transition:opacity .5s}
+.cine header,.cine footer{opacity:0}.cine header *,.cine footer *{pointer-events:none!important}
+@media(max-height:480px){.sitting .in{flex-wrap:nowrap}.sitting #sI{display:none}.sitting .btns{width:auto!important;flex-wrap:nowrap}.sitting .btns button{flex:none!important;padding:6px 12px;font-size:15px}.sitting .bar{padding:20px 14px 10px}.top h1{font-size:24px}.sitting #aYt{display:none}.sitting .in .big{font-size:20px;white-space:nowrap}}
 @media(max-width:600px){.btns{width:100%}.btns button{flex:1 1 28%;padding:8px}.sitting .in{gap:10px}}
 </style>
 <footer class="bar">
@@ -198,7 +201,7 @@ let tT;const toast=m=>{$('toast').textContent=m;$('toast').hidden=false;clearTim
 
 /* ---------- 3D room ---------- */
 let G=null;
-const PITCH=.8,DEP=1.25,RISE=.32,W=7.6,Z0=5,AIS=1.1,SW=11.6,SH=6.525,SY=4.7;
+const PITCH=.8,DEP=1.25,RISE=.32,W=8.45,Z0=8,AIS=1.4,SW=16,SH=9,SY=5.6; /* metres */
 const seatX=c=>(c-6.5)*PITCH+(c<3?-AIS:c>10?AIS:0), seatPos=i=>[seatX(i%N),(i/N|0)*RISE,Z0+(i/N|0)*DEP];
 function room(){
   const T=THREE,cv=$('gl'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -232,18 +235,23 @@ function room(){
   const ledG=new T.BoxGeometry(AIS-.2,.02,.04),aisX=[-4.55-.0,4.55];aisX[0]=(seatX(2)+seatX(3))/2;aisX[1]=-aisX[0];
   for(let r=0;r<10;r++){const y=r*RISE,z=Z0+r*DEP;add(new T.BoxGeometry(W*2,.4+y,DEP+(r===9?1.6:0)),fl,0,y/2-.2,z+(r===9?.8:0));
     for(const x of aisX){add(ledG,led,x,y+.012,z-DEP/2+.04);add(new T.PlaneGeometry(.42,.42).rotateX(-Math.PI/2),new T.MeshBasicMaterial({transparent:true,map:tex(64,64,c=>{c.fillStyle='#ffd9a0';c.font='700 50px Antonio,Impact,sans-serif';c.textAlign='center';c.fillText(ROWS[r],32,51)})}),x,y+.015,z+.05)}}
-  const zB=Z0+9*DEP+2.2,H=8.6,L=zB+1.2,zm=zB/2-.6,wall=mat('#2c1b17',.95);
+  const zB=Z0+9*DEP+2.2,H=11,L=zB+1.2,zm=zB/2-.6,wall=mat('#1b1413',.95);
   const lw=add(new T.PlaneGeometry(L,H),wall,-W,H/2,zm);lw.rotation.y=Math.PI/2;const rw=add(new T.PlaneGeometry(L,H),wall,W,H/2,zm);rw.rotation.y=-Math.PI/2;
-  add(new T.PlaneGeometry(W*2,H),mat('#0c0706'),0,H/2,-.5);const bw=add(new T.PlaneGeometry(W*2,H),wall,0,H/2,zB);bw.rotation.y=Math.PI;
-  const ce=add(new T.PlaneGeometry(W*2,L),mat('#1a100e'),0,H,zm);ce.rotation.x=Math.PI/2;
+  add(new T.PlaneGeometry(W*2,H),mat('#050404'),0,H/2,-.5);const bw=add(new T.PlaneGeometry(W*2,H),wall,0,H/2,zB);bw.rotation.y=Math.PI;
+  const ce=add(new T.PlaneGeometry(W*2,L),mat('#0e0a0a'),0,H,zm);ce.rotation.x=Math.PI/2;
   const cone=tex(128,256,(c,w,h)=>{for(const s of[-1,1]){const g=c.createRadialGradient(w/2,h/2,2,w/2,h/2,h/2);g.addColorStop(0,'#ffdcae');g.addColorStop(.25,'#c98148');g.addColorStop(1,'#000000');c.fillStyle=g;c.beginPath();c.moveTo(w/2-7,h/2+s*7);c.lineTo(w*.06,h/2+s*h/2);c.lineTo(w*.94,h/2+s*h/2);c.lineTo(w/2+7,h/2+s*7);c.fill()}});
   const soft=tex(128,128,(c,w)=>{const g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#ffe2b8');g.addColorStop(.12,'#b9804c');g.addColorStop(1,'#000000');c.fillStyle=g;c.fillRect(0,0,w,w)});
-  const addv=m=>new T.MeshBasicMaterial({map:m,blending:T.AdditiveBlending,transparent:true,depthWrite:false}),mc=addv(cone),ms=addv(soft),brass=mat('#a8703e',.4,{metalness:.5,emissive:C('#5a3015'),emissiveIntensity:.5}),panel=mat('#3b241e',.85);
-  for(let k=0;k<6;k++){const z=1.9+k*2.85;for(const s of[-1,1]){const ry=-s*Math.PI/2,X=s*W,o=[[new T.PlaneGeometry(1.75,6.6),panel,.03],[new T.PlaneGeometry(1.7,5.2),mc,.07]];for(const[g,m,e]of o){const q=add(g,m,X-s*e,4.6,z);q.rotation.y=ry}
-      for(const e of[-.9,.9]){const q=add(new T.PlaneGeometry(.045,6.6),brass,X-s*.04,4.6,z+e);q.rotation.y=ry}const b=add(new T.PlaneGeometry(.16,.34),brass,X-s*.09,4.6,z);b.rotation.y=ry}
+  const addv=m=>new T.MeshBasicMaterial({map:m,blending:T.AdditiveBlending,transparent:true,depthWrite:false}),mc=addv(cone),ms=addv(soft),brass=mat('#a8703e',.4,{metalness:.5,emissive:C('#5a3015'),emissiveIntensity:.5}),panel=mat('#2b1d1a',.85);
+  for(let k=0;k<6;k++){const z=5.2+k*2.85;for(const s of[-1,1]){const ry=-s*Math.PI/2,X=s*W,o=[[new T.PlaneGeometry(1.75,8.6),panel,.03],[new T.PlaneGeometry(1.7,6.4),mc,.07]];for(const[g,m,e]of o){const q=add(g,m,X-s*e,5.6,z);q.rotation.y=ry}
+      for(const e of[-.9,.9]){const q=add(new T.PlaneGeometry(.045,8.6),brass,X-s*.04,5.6,z+e);q.rotation.y=ry}const b=add(new T.PlaneGeometry(.16,.34),brass,X-s*.09,5.6,z);b.rotation.y=ry;
+      const sp=add(new T.BoxGeometry(.34,.7,.5),mat('#0b0a0b',.6),X-s*.2,8.7,z+1.42);sp.rotation.z=s*.35}
     for(const x of[-4.6,0,4.6]){const q=add(new T.PlaneGeometry(1.5,1.5),ms,x,H-.02,z);q.rotation.x=Math.PI/2}}
-  /* curtains and screen */
-  for(const s of[-1,1]){const g=new T.PlaneGeometry(1.35,7.6,48,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*26)*.09);g.computeVertexNormals();add(g,mat('#7a1f1c',.8),s*(W-.62),4,-.2)}
+  /* giant wall-to-wall screen, with its light spilling over floor, walls and ceiling */
+  const fade=tex(64,128,(c,w,h)=>{const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ffffff');g.addColorStop(.3,'#7a7a7a');g.addColorStop(1,'#000000');c.fillStyle=g;c.fillRect(0,0,w,h)}),spill=new T.MeshBasicMaterial({map:fade,blending:T.AdditiveBlending,transparent:true,depthWrite:false,color:0});
+  {const f=add(new T.PlaneGeometry(W*2,7.2),spill,0,.02,3.1);f.rotation.set(-Math.PI/2,0,0);f.scale.y=1;
+    const u=add(new T.PlaneGeometry(W*2,10),spill,0,H-.05,4.6);u.rotation.x=Math.PI/2;u.scale.y=-1;u.material=spill.clone();u.material.side=T.BackSide;
+    const mk=s=>{const g=new T.BufferGeometry(),x=s*(W-.11),z=11;g.setAttribute('position',new T.Float32BufferAttribute([x,0,-.4,x,H,-.4,x,0,z,x,H,z],3));g.setAttribute('uv',new T.Float32BufferAttribute([0,1,1,1,0,0,1,0],2));g.setIndex(s<0?[0,1,2,1,3,2]:[0,2,1,1,2,3]);return add(g,spill)};
+    room.spill=[spill,u.material];mk(-1);mk(1)}
   const fc=document.createElement('canvas');fc.width=1024;fc.height=576;const fx=fc.getContext('2d'),ft=new T.CanvasTexture(fc);ft.encoding=T.sRGBEncoding;ft.minFilter=T.LinearFilter;ft.generateMipmaps=false;
   const px=document.createElement('canvas');px.width=px.height=1;const pc=px.getContext('2d',{willReadFrequently:true});
   const scrn=add(new T.PlaneGeometry(SW,SH),new T.MeshBasicMaterial({map:ft,toneMapped:false}),0,SY,-.1);
@@ -260,11 +268,11 @@ function room(){
   /* camera */
   let az=innerWidth<innerHeight?.2:.36,po=.86,zoom=1,yaw=0,pit=0,mix=0,fly=null,lights=1,mode='over',hov=-1,last=0,t0=0;const cur={p:new T.Vector3(),q:new T.Quaternion(),f:42};
   const look=(p,t)=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(p,t,new T.Vector3(0,1,0)));
-  const pose=()=>{const a=cam.aspect;if(mode==='over'){const f=42,tan=Math.tan(f*Math.PI/360),d=Math.max(8.6/(tan*a),a<1?0:18.5)*1.12+3,D=d*zoom,t=new T.Vector3(0,a<1?1:1.5,a<1?8.6:7.4);
+  const pose=()=>{const a=cam.aspect;if(mode==='over'){const f=42,tan=Math.tan(f*Math.PI/360),d=Math.max(9.4/(tan*a),a<1?0:23)*1.12+3,D=d*zoom,t=new T.Vector3(0,a<1?1.6:2.4,a<1?11:9.6);
       const p=new T.Vector3(Math.sin(az)*Math.sin(po),Math.cos(po),Math.cos(az)*Math.sin(po)).multiplyScalar(D).add(t);return{p,q:look(p,t),f}}
-    const[x,y,z]=seatPos(at),p=new T.Vector3(x,y+1.17,z+.08),q=look(p,new T.Vector3(x*.35,SY-.75,0));
+    const[x,y,z]=seatPos(at),p=new T.Vector3(x,y+1.17,z+.08),q=look(p,new T.Vector3(x*.35,SY-1,0));
     q.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),yaw)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),pit));
-    return{p,q,f:clamp(Math.atan(.62/a)*360/Math.PI,58,94)}};
+    return{p,q,f:Math.atan(clamp(Math.max(SW*.515/(z*a),SH*.6/z),.4,1.15))*360/Math.PI}};
   const go=m=>{mode=m;yaw=pit=0;hov=-1;$('tip').hidden=true;fly={p:cur.p.clone(),q:cur.q.clone(),f:cur.f,t:performance.now(),n:calm?1:2300};paint()};
   const paint=()=>{const my=mine();for(let i=0;i<N*10;i++)seats.setColorAt(i,C(my.has(i)?'#e6cf9f':taken(i)?'#2d2827':'#6f2a22'));seats.instanceColor.needsUpdate=true;
     const l=[...new Set([...S.p,...(hov>=0?[hov]:[])])];pool.forEach((m,k)=>{m.visible=k<l.length;if(m.visible)m.position.set(...seatPos(l[k]))})};
@@ -278,9 +286,9 @@ function room(){
     else{const k=calm?1:1-Math.exp(-dt*12);cur.p.lerp(P.p,k);cur.q.slerp(P.q,k);cur.f+=(P.f-cur.f)*k}
     cam.position.copy(cur.p);cam.quaternion.copy(cur.q);if(Math.abs(cam.fov-cur.f)>.01){cam.fov=cur.f;cam.updateProjectionMatrix()}
     const tl=mode==='over'?1:play?.07:.9;lights+=(tl-lights)*(calm?1:1-Math.exp(-dt*1.8));
-    hemi.intensity=.05+.62*lights;k1.intensity=.02+1.15*lights;k2.intensity=.55*lights;sl.intensity=mode==='seat'&&play?3.4:1.5;mc.opacity=.12+.88*lights;ms.opacity=.05+.95*lights;
+    hemi.intensity=.05+.62*lights;k1.intensity=.02+1.15*lights;k2.intensity=.55*lights;sl.intensity=mode==='seat'&&play?3.6:1.6;const sk=(mode==='seat'&&!play?.12:1)*(1-.72*lights)*(yt?.2:.3);for(const m of room.spill)m.color.copy(sl.color).multiplyScalar(sk);mc.opacity=.05+.95*lights;ms.opacity=.05+.95*lights;
     if(n-filmAt>41&&(!calm||dirty)){filmAt=n;film(calm?4:n/1000-t0);dirty=false}
-    const on=!!yt&&live&&mode==='seat'&&play;hole.visible=on;scrn.visible=!on;$('yt').classList.toggle('on',on);if(on)sl.color.setRGB(.42+.12*Math.sin(n/700),.5+.14*Math.sin(n/930),.6+.14*Math.sin(n/520));
+    const on=!!yt&&live&&mode==='seat'&&play;hole.visible=on;scrn.visible=!on;$('yt').classList.toggle('on',on);if(on){const q=1+.16*Math.sin(n/900)+.1*Math.sin(n/370);sl.color.setRGB(.36*q,.43*q,.55*q)}
     R.render(sc,cam);if(on)place()};
   { const p=pose();cur.p.copy(p.p);if(!calm)cur.p.multiplyScalar(1.25);cur.q.copy(p.q);cur.f=p.f; }
   paint();requestAnimationFrame(tick);
@@ -309,6 +317,10 @@ function tube(on){if(on&&!yt&&FILMS[S.f].yt){yt=document.createElement('iframe')
     $('yto').append(yt);snd=false;}
   else if(!on&&yt){yt.remove();yt=null;live=false;if(!G)$('yt').classList.remove('on')}}
 
+/* hide the controls after 4 s of playback; touch, mouse or keyboard shows them again */
+let idle=0;const wake=()=>{document.body.classList.remove('cine');clearTimeout(idle);if(yt&&live&&at!==null)idle=setTimeout(()=>{if(yt&&live&&at!==null&&!document.querySelector('dialog[open]'))document.body.classList.add('cine')},4000)};
+for(const k of['pointerdown','pointermove','keydown'])addEventListener(k,wake,true);
+
 /* clip finished: lights up, ready to reserve */
 addEventListener('message',e=>{if(!yt||e.origin!=='https://www.youtube.com'||e.source!==yt.contentWindow)return;let m;try{m=JSON.parse(e.data)}catch{return}
   if(!live){live=true;if(!G)$('yt').classList.add('on','flat');ui();say('mute');say('playVideo')}
@@ -320,10 +332,10 @@ function choose(i){const s=status(i);if(s!=='free')return toast(s==='mine'?`You 
   if(!G)return ui();at=i;play=false;G.go('seat');ui();clearTimeout(choose.t);choose.t=setTimeout(()=>{if(at===i){play=true;tube(true);G.restart();ui()}},calm?300:3600)}
 function leave(drop){if(drop)S.p=S.p.filter(x=>x!==at);at=null;tube(false);play=true;G&&G.go('over');ui()}
 function ui(){const f=FILMS[S.f],n=S.p.length,sit=at!==null;S.disc=Math.min(S.disc,n);
-  document.body.classList.toggle('sitting',sit);$('ttl').textContent=f.n;$('when').textContent=`${DAYS[S.d]}, ${TIMES[S.t]}`;$('bTix').hidden=!store.length;$('over').hidden=sit;$('sit').hidden=!sit;
+  document.body.classList.toggle('sitting',sit);$('ttl').textContent=f.n;$('when').textContent=`${DAYS[S.d]}, ${TIMES[S.t]}, giant screen`;$('bTix').hidden=!store.length;$('over').hidden=sit;$('sit').hidden=!sit;
   $('oT').textContent=n?S.p.map(nameOf).join(', '):G?'Tap a seat to sit in it':'Choose seats on the map';$('bRes').hidden=!n;$('bFlat').hidden=!!G||!f.yt||!!yt;$('bRes').textContent=$('bRes2').textContent='Reserve '+peso(sum());
-  if(sit){const[x,y,z]=seatPos(at),d=Math.hypot(x,SY-y-1.17,z),a=Math.round((Math.atan((SW/2-x)/z)+Math.atan((SW/2+x)/z))*180/Math.PI),o=Math.round(Math.atan(Math.abs(x)/z)*180/Math.PI);$('sT').textContent=`Row ${ROWS[at/N|0]}, seat ${at%N+1}`;$('sI').textContent=`${d.toFixed(0)} m from the screen, ${o<6?'dead centre':o+'° off centre'}, screen fills ${a}° of your view. Drag to look around.`;$('bLight').textContent=play?'Lights up':'Play trailer';$('bSnd').hidden=!live;$('bSnd').textContent=snd?'Sound off':'Sound on';$('aYt').hidden=!f.yt;if(f.yt)$('aYt').href='https://www.youtube.com/watch?v='+f.yt}
-  G&&G.paint();map()}
+  if(sit){const[x,y,z]=seatPos(at),d=Math.hypot(x,SY-y-1.17,z),a=Math.round((Math.atan((SW/2-x)/z)+Math.atan((SW/2+x)/z))*180/Math.PI),o=Math.round(Math.atan(Math.abs(x)/z)*180/Math.PI);$('sT').textContent=`Row ${ROWS[at/N|0]}, seat ${at%N+1}`;$('sI').textContent=`${d.toFixed(0)} m from a 16 m wide screen, ${o<6?'dead centre':o+'° off centre'}, it fills ${a}° of your view. Drag to look around.`;$('bLight').textContent=play?'Lights up':'Play trailer';$('bSnd').hidden=!live;$('bSnd').textContent=snd?'Sound off':'Sound on';$('aYt').hidden=!f.yt;if(f.yt)$('aYt').href='https://www.youtube.com/watch?v='+f.yt}
+  G&&G.paint();map();wake()}
 function map(){const my=mine();let h='';for(let r=0;r<10;r++){h+=`<b>${ROWS[r]}</b>`;for(let c=0;c<N;c++){const i=id(r,c),m=my.has(i),t=!m&&taken(i);h+=(c===3||c===11?'<i></i>':'')+`<button data-i="${i}" ${m||t?'disabled':''} class="${m?'me':''}" aria-pressed="${S.p.includes(i)}" aria-label="${nameOf(i)}${m?', booked by you':t?', taken':', '+price(r)+' pesos'}">${c+1}</button>`}}$('map').innerHTML=h}
 $('map').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(S.p.includes(i))S.p=S.p.filter(x=>x!==i);else if(S.p.length<8)S.p.push(i);else return toast('Up to 8 seats per booking');ui();$('map').querySelector(`[data-i="${i}"]`).focus()};
 function shows(){const b=(a,k)=>a.map((x,i)=>`<button data-k="${k}" data-v="${i}" aria-pressed="${S[k]===i}">${x}</button>`).join('');$('days').innerHTML=b(DAYS,'d');$('times').innerHTML=b(TIMES,'t');
