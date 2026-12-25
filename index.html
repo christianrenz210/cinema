@@ -35,7 +35,8 @@ button:hover{border-color:var(--soft)}
 <style>
 #yt{position:fixed;inset:0;overflow:hidden;visibility:hidden;background:#000}#yt.on{visibility:visible}
 #ytc{position:absolute;inset:0;transform-style:preserve-3d}
-#yto{position:absolute;left:0;top:0;width:1280px;height:720px;background:#000}#yto iframe{width:100%;height:100%;border:0;display:block}
+#yto{position:absolute;left:0;top:0;width:1280px;height:720px;background:#000}#yt.flat #ytc{transform-style:flat}#yt.flat #yto{width:min(100vw,960px);height:auto;aspect-ratio:16/9;left:50%;top:46%;transform:translate(-50%,-50%)}
+#yto iframe{width:100%;height:100%;border:0;display:block}
 </style>
 <div id="yt"><div id="ytc"><div id="yto"></div></div></div>
 <canvas id="gl" aria-label="3D view of the cinema. Use the Seat map button to choose seats by keyboard."></canvas>
@@ -60,7 +61,7 @@ button:hover{border-color:var(--soft)}
 <footer class="bar">
   <div class="in" id="over">
     <div><p class="big" id="oT">Tap a seat to sit in it</p><div class="key"><span style="--c:var(--seat)">Free</span><span style="--c:var(--off)">Taken</span><span style="--c:var(--hot)">Picked</span><span style="--c:var(--mine)">Booked by you</span></div></div>
-    <div class="btns"><button id="bMap">Seat map</button><button id="bRes" class="go" hidden>Reserve</button></div>
+    <div class="btns"><button id="bFlat" hidden>Play trailer</button><button id="bMap">Seat map</button><button id="bRes" class="go" hidden>Reserve</button></div>
   </div>
   <div class="in" id="sit" hidden>
     <div><p class="big" id="sT"></p><p id="sI"></p></div>
@@ -301,16 +302,16 @@ function room(){
 /* ---------- YouTube player on the 3D screen ---------- */
 let yt=null,snd=false,live=false,wait=0; /* live: YouTube has answered, so the player is safe to show */
 const say=f=>yt&&yt.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[]}),'https://www.youtube.com');
-function tube(on){if(on&&!yt&&FILMS[S.f].yt&&G){yt=document.createElement('iframe');yt.title=FILMS[S.f].n+' trailer';yt.allow='autoplay; encrypted-media; picture-in-picture';yt.referrerPolicy='strict-origin-when-cross-origin';
+function tube(on){if(on&&!yt&&FILMS[S.f].yt){yt=document.createElement('iframe');yt.title=FILMS[S.f].n+' trailer';yt.allow='autoplay; encrypted-media; picture-in-picture';yt.referrerPolicy='strict-origin-when-cross-origin';
     yt.src=`https://www.youtube.com/embed/${FILMS[S.f].yt}?autoplay=1&mute=1&playsinline=1&rel=0&enablejsapi=1&start=${FILMS[S.f].clip[0]}&end=${FILMS[S.f].clip[1]}&origin=${encodeURIComponent(location.origin)}`;live=false;const me=yt,t1=Date.now();clearInterval(wait);
     wait=setInterval(()=>{if(yt!==me||live)return clearInterval(wait);if(Date.now()-t1>9000){clearInterval(wait);tube(false);ui();return toast('Trailer plays once this page is online')}
       try{me.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'https://www.youtube.com')}catch{}},400);
     $('yto').append(yt);snd=false;}
-  else if(!on&&yt){yt.remove();yt=null;live=false}}
+  else if(!on&&yt){yt.remove();yt=null;live=false;if(!G)$('yt').classList.remove('on')}}
 
 /* clip finished: lights up, ready to reserve */
 addEventListener('message',e=>{if(!yt||e.origin!=='https://www.youtube.com'||e.source!==yt.contentWindow)return;let m;try{m=JSON.parse(e.data)}catch{return}
-  if(!live){live=true;ui();say('mute');say('playVideo')}
+  if(!live){live=true;if(!G)$('yt').classList.add('on','flat');ui();say('mute');say('playVideo')}
   if((m.event==='onStateChange'&&m.info===0)||(m.event==='infoDelivery'&&m.info?.playerState===0)){tube(false);play=false;ui();toast('Like the view? Reserve this seat')}});
 
 /* ---------- booking ---------- */
@@ -320,7 +321,7 @@ function choose(i){const s=status(i);if(s!=='free')return toast(s==='mine'?`You 
 function leave(drop){if(drop)S.p=S.p.filter(x=>x!==at);at=null;tube(false);play=true;G&&G.go('over');ui()}
 function ui(){const f=FILMS[S.f],n=S.p.length,sit=at!==null;S.disc=Math.min(S.disc,n);
   document.body.classList.toggle('sitting',sit);$('ttl').textContent=f.n;$('when').textContent=`${DAYS[S.d]}, ${TIMES[S.t]}`;$('bTix').hidden=!store.length;$('over').hidden=sit;$('sit').hidden=!sit;
-  $('oT').textContent=n?S.p.map(nameOf).join(', '):G?'Tap a seat to sit in it':'Choose seats on the map';$('bRes').hidden=!n;$('bRes').textContent=$('bRes2').textContent='Reserve '+peso(sum());
+  $('oT').textContent=n?S.p.map(nameOf).join(', '):G?'Tap a seat to sit in it':'Choose seats on the map';$('bRes').hidden=!n;$('bFlat').hidden=!!G||!f.yt||!!yt;$('bRes').textContent=$('bRes2').textContent='Reserve '+peso(sum());
   if(sit){const[x,y,z]=seatPos(at),d=Math.hypot(x,SY-y-1.17,z),a=Math.round((Math.atan((SW/2-x)/z)+Math.atan((SW/2+x)/z))*180/Math.PI),o=Math.round(Math.atan(Math.abs(x)/z)*180/Math.PI);$('sT').textContent=`Row ${ROWS[at/N|0]}, seat ${at%N+1}`;$('sI').textContent=`${d.toFixed(0)} m from the screen, ${o<6?'dead centre':o+'° off centre'}, screen fills ${a}° of your view. Drag to look around.`;$('bLight').textContent=play?'Lights up':'Play trailer';$('bSnd').hidden=!live;$('bSnd').textContent=snd?'Sound off':'Sound on';$('aYt').hidden=!f.yt;if(f.yt)$('aYt').href='https://www.youtube.com/watch?v='+f.yt}
   G&&G.paint();map()}
 function map(){const my=mine();let h='';for(let r=0;r<10;r++){h+=`<b>${ROWS[r]}</b>`;for(let c=0;c<N;c++){const i=id(r,c),m=my.has(i),t=!m&&taken(i);h+=(c===3||c===11?'<i></i>':'')+`<button data-i="${i}" ${m||t?'disabled':''} class="${m?'me':''}" aria-pressed="${S.p.includes(i)}" aria-label="${nameOf(i)}${m?', booked by you':t?', taken':', '+price(r)+' pesos'}">${c+1}</button>`}}$('map').innerHTML=h}
@@ -328,7 +329,7 @@ $('map').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.
 function shows(){const b=(a,k)=>a.map((x,i)=>`<button data-k="${k}" data-v="${i}" aria-pressed="${S[k]===i}">${x}</button>`).join('');$('days').innerHTML=b(DAYS,'d');$('times').innerHTML=b(TIMES,'t');
   $('films').innerHTML=[4,3,0,1,2].map(i=>[FILMS[i],i]).map(([f,i])=>`<button data-k="f" data-v="${i}" aria-pressed="${S.f===i}"><canvas width="240" height="320"></canvas><b>${f.n}</b><small>${f.g}${f.m?`, ${f.m} min`:''}</small></button>`).join('');
   document.querySelectorAll('#films canvas').forEach((c,j)=>{const i=[4,3,0,1,2][j],x=c.getContext('2d');x.translate([-250,-90,-160,-150,-160][i],0);FILMS[i].d(x,[640,560,560,540,560][i],320,[4.2,2.3,6,18.5,0][i]);if(FILMS[i].yt){x.setTransform(1,0,0,1,0,0);x.fillStyle='#fff';x.textAlign='center';x.font='700 40px Antonio,Impact,sans-serif';FILMS[i].n.split(' ').forEach((q,j)=>x.fillText(q,120,150+j*48))}})}
-$('dShow').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;S[k]=+v;S.p=[];shows();ui();$('dShow').querySelector(`[data-k="${k}"][data-v="${v}"]`).focus()};
+$('dShow').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;S[k]=+v;S.p=[];tube(false);shows();ui();$('dShow').querySelector(`[data-k="${k}"][data-v="${v}"]`).focus()};
 function pay(){$('lines').innerHTML=`<p style="color:var(--soft)">${FILMS[S.f].n}, ${DAYS[S.d]}, ${TIMES[S.t]}</p>`+S.p.map(i=>`<div class="ln"><span>Row ${ROWS[i/N|0]}, seat ${i%N+1}</span><span>${peso(price(i/N|0))}</span></div>`).join('');$('dn').textContent=S.disc;$('tot').textContent=peso(sum());$('nm').value=S.name;if(!$('dPay').open)$('dPay').showModal()}
 $('dm').onclick=()=>{S.disc=Math.max(0,S.disc-1);pay()};$('dp').onclick=()=>{S.disc=Math.min(S.p.length,S.disc+1);pay()};$('nm').oninput=e=>S.name=e.target.value;
 $('fPay').onsubmit=e=>{e.preventDefault();if(!S.p.length)return;const A='ACDEFGHJKLMNPQRTUVWXY34679',ref=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>A[x%A.length]).join('');
@@ -339,6 +340,7 @@ $('tix').onclick=e=>{const r=e.target.dataset.c;if(!r)return;if(!e.target.datase
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('bShow').onclick=()=>{shows();$('dShow').showModal()};$('bMap').onclick=()=>$('dMap').showModal();$('bTix').onclick=tix;$('bRes').onclick=$('bRes2').onclick=pay;
 $('bChange').onclick=()=>leave(true);$('bAdd').onclick=()=>leave(false);$('bLight').onclick=()=>{clearTimeout(choose.t);play=!play;tube(play);if(play)G.restart();ui()};
+$('bFlat').onclick=()=>{tube(true);ui()};
 $('bSnd').onclick=()=>{snd=!snd;say(snd?'unMute':'mute');say('playVideo');ui()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&at!==null&&!document.querySelector('dialog[open]'))leave(false)});
 
